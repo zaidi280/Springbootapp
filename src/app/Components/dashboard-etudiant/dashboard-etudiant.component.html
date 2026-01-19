@@ -1,0 +1,66 @@
+﻿<nav class="navbar">
+  <a class="brand" routerLink="/home"
+    ><img
+      src="https://dummyimage.com/50x50/0f4c81/ffffff&text=FL"
+      alt="Logo"
+      class="logo"
+    /><span>Faculté Learning</span></a
+  >
+  <div class="nav-links">
+    <a
+      routerLink="/dashboard-etudiant"
+      routerLinkActive="active-link"
+      [routerLinkActiveOptions]="{ exact: true }"
+      >Accueil</a
+    >
+    <a routerLink="/mes-cours" routerLinkActive="active-link">Mes Cours</a>
+    <a routerLink="/bulletin" routerLinkActive="active-link">Mon Bulletin</a>
+    <a routerLink="/calender" routerLinkActive="active-link">Calendrier</a>
+    <a (click)="logout()" class="nav-link primary">Déconnexion</a>
+  </div>
+</nav>
+<section class="hero-section">
+  <div class="hero-content">
+    <h1>Bienvenue {{ currentUser?.prenom }} {{ currentUser?.nom }}</h1>
+    <p>Découvrez les cours disponibles pour votre groupe</p>
+  </div>
+</section>
+<section class="cours-section">
+  <div class="container">
+    <div class="section-header">
+      <h2>Cours Disponibles</h2>
+      <p>Les cours de votre groupe</p>
+    </div>
+    <!-- Reuse CoursComponent with group filter -->
+    <!-- ONLY render if groupeId is set -->
+    <div *ngIf="groupeId; else loading">
+      <app-cours [groupeId]="groupeId" [showNavbar]="false"></app-cours>
+    </div>
+    <ng-template #loading>
+      <div style="text-align: center; padding: 40px; color: #999">
+        <p>Chargement des cours...</p>
+      </div>
+    </ng-template>
+  </div>
+</section>
+<footer class="footer">
+  <div class="footer-container">
+    <div class="footer-col">
+      <h3>Navigation</h3>
+      <p><a routerLink="/dashboard-etudiant">Accueil</a></p>
+      <p><a routerLink="/mes-cours">Mes Cours</a></p>
+      <p><a routerLink="/calender">Calendrier</a></p>
+    </div>
+    <div class="footer-col">
+      <h3>Contact</h3>
+      <p>Email : contact@iit.ens.tn</p>
+      <p>Téléphone : +216 71 000 000</p>
+    </div>
+    <div class="footer-col">
+      <h3>Adresse</h3>
+      <p>Institut International de Technologie</p>
+      <p>Sfax, Tunisie</p>
+    </div>
+  </div>
+  <div class="footer-bottom"><p>&copy; 2025 IIT. Tous droits réservés.</p></div>
+</footer>

@@ -1,0 +1,120 @@
+<nav class="navbar">
+  <a class="brand" routerLink="/home"
+    ><img
+      src="https://dummyimage.com/50x50/0f4c81/ffffff&text=FL"
+      alt="Logo"
+      class="logo"
+    /><span>Faculté Learning</span></a
+  >
+  <div class="nav-links">
+    <a
+      routerLink="/mes-cour-formateur"
+      routerLinkActive="active-link"
+      [routerLinkActiveOptions]="{ exact: true }"
+      >Mes Cours</a
+    >
+    <a (click)="logout()" class="nav-link primary">Déconnexion</a>
+  </div>
+</nav>
+
+<!-- Hero Section -->
+<section class="hero-section">
+  <div class="hero-content">
+    <h1>Bienvenue {{ currentUser?.prenom }} {{ currentUser?.nom }}</h1>
+    <p>Gérez vos cours</p>
+  </div>
+</section>
+
+<!-- Content Section -->
+<section class="cours-section">
+  <div class="container">
+    <div class="section-header">
+      <h2>Mes Cours</h2>
+      <p>Tous les cours que vous enseignez</p>
+    </div>
+
+    <!-- Loading State -->
+    <div *ngIf="loading" class="loading-container">
+      <mat-spinner diameter="50"></mat-spinner>
+      <p>Chargement de vos cours...</p>
+    </div>
+
+    <!-- Error State -->
+    <div *ngIf="!loading && error" class="error-container">
+      <mat-icon>error</mat-icon>
+      <p>{{ error }}</p>
+    </div>
+
+    <!-- Empty State -->
+    <div *ngIf="!loading && coursList.length === 0 && !error" class="no-data">
+      <mat-icon>folder_open</mat-icon>
+      <p>Aucun cours trouvé</p>
+    </div>
+
+    <!-- Courses Grid -->
+    <div class="cards-grid" *ngIf="!loading && coursList.length > 0 && !error">
+      <mat-card class="cours-card" *ngFor="let cours of coursList">
+        <mat-card-header>
+          <div mat-card-avatar class="code-chip" *ngIf="cours.code">
+            {{ cours.code }}
+          </div>
+          <mat-card-title>{{
+            cours.titre || cours.nom || "Sans titre"
+          }}</mat-card-title>
+          <mat-card-subtitle *ngIf="cours.specialite">
+            Spécialité: {{ cours.specialite.nom }}
+          </mat-card-subtitle>
+        </mat-card-header>
+
+        <mat-card-content>
+          <div class="course-info">
+            <div class="info-item" *ngIf="cours.description">
+              <mat-icon>description</mat-icon>
+              <p>{{ cours.description }}</p>
+            </div>
+            <div class="info-item" *ngIf="cours.dureeHeures">
+              <mat-icon>schedule</mat-icon>
+              <p>{{ cours.dureeHeures }} heures</p>
+            </div>
+            <div class="info-item" *ngIf="cours.groupes?.length">
+              <mat-icon>group</mat-icon>
+              <p>{{ cours.groupes?.length }} groupe(s)</p>
+            </div>
+          </div>
+        </mat-card-content>
+
+        <mat-card-actions>
+          <button
+            mat-raised-button
+            color="primary"
+            (click)="goToCourseDetail(cours.id!)"
+          >
+            <mat-icon>visibility</mat-icon>
+            Détails
+          </button>
+        </mat-card-actions>
+      </mat-card>
+    </div>
+  </div>
+</section>
+
+<!-- Footer -->
+<footer class="footer">
+  <div class="footer-container">
+    <div class="footer-col">
+      <h3>Navigation</h3>
+      <p><a routerLink="/mes-cour-formateur">Mes Cours</a></p>
+    </div>
+    <div class="footer-col">
+      <h3>Contact</h3>
+      <p>Email : contact@iit.ens.tn</p>
+      <p>Téléphone : +216 71 000 000</p>
+    </div>
+    <div class="footer-col">
+      <h3>Adresse</h3>
+      <p>Institut International de Technologie</p>
+      <p>Sfax, Tunisie</p>
+    </div>
+  </div>
+  <div class="footer-bottom"><p>&copy; 2025 IIT. Tous droits réservés.</p></div>
+</footer>

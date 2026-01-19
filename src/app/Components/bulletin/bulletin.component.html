@@ -1,0 +1,287 @@
+<!-- Navigation -->
+<nav class="navbar">
+  <a class="brand" routerLink="/home"
+    ><img
+      src="https://dummyimage.com/50x50/0f4c81/ffffff&text=FL"
+      alt="Logo"
+      class="logo"
+    /><span>Faculté Learning</span></a
+  >
+  <div class="nav-links">
+    <a
+      routerLink="/dashboard-etudiant"
+      routerLinkActive="active-link"
+      [routerLinkActiveOptions]="{ exact: true }"
+      >Accueil</a
+    >
+    <a routerLink="/mes-cours" routerLinkActive="active-link">Mes Cours</a>
+    <a routerLink="/bulletin" routerLinkActive="active-link">Mon Bulletin</a>
+    <a routerLink="/calender" routerLinkActive="active-link">Calendrier</a>
+    <a (click)="logout()" class="nav-link primary">Déconnexion</a>
+  </div>
+</nav>
+
+<!-- Hero Section -->
+<section class="hero-section">
+  <div class="container">
+    <h1>Mon Bulletin</h1>
+    <p *ngIf="currentUser">{{ currentUser.prenom }} {{ currentUser.nom }}</p>
+    <p class="subtitle">Consultez votre bulletin académique</p>
+  </div>
+</section>
+
+<!-- Content -->
+<section class="bulletin-section">
+  <div class="container">
+    <!-- Loading State -->
+    <div *ngIf="loading" class="loading-container">
+      <div class="spinner"></div>
+      <p>Chargement de votre bulletin...</p>
+    </div>
+
+    <!-- Error State -->
+    <div *ngIf="!loading && error" class="error-container">
+      <svg
+        class="error-icon"
+        viewBox="0 0 24 24"
+        fill="none"
+        xmlns="http://www.w3.org/2000/svg"
+      >
+        <path
+          d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"
+          fill="currentColor"
+        />
+      </svg>
+      <h2>{{ error }}</h2>
+      <button mat-button color="primary" (click)="goBack()">
+        Retour au tableau de bord
+      </button>
+    </div>
+
+    <!-- Bulletin Content -->
+    <div *ngIf="!loading && bulletin && !error" class="bulletin-card">
+      <!-- Header -->
+      <div class="bulletin-header">
+        <div class="student-info">
+          <h2>{{ currentUser?.prenom }} {{ currentUser?.nom }}</h2>
+          <p class="student-meta">Étudiant</p>
+        </div>
+        <div class="status-badge" [ngClass]="getStatusColor()">
+          <span class="status-icon">
+            <svg
+              *ngIf="bulletin.approuve"
+              viewBox="0 0 24 24"
+              fill="currentColor"
+            >
+              <path
+                d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41L9 16.17z"
+              />
+            </svg>
+            <svg
+              *ngIf="!bulletin.approuve"
+              viewBox="0 0 24 24"
+              fill="currentColor"
+            >
+              <path
+                d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"
+              />
+            </svg>
+          </span>
+          {{ getStatusLabel() }}
+        </div>
+      </div>
+
+      <!-- Main Content Grid -->
+      <div class="bulletin-grid">
+        <!-- Score Section -->
+        <div class="score-section">
+          <h3>Résultats Académiques</h3>
+          <div class="score-container">
+            <div class="score-circle">
+              <div class="score-value">
+                {{ bulletin.moyenneGenerale?.toFixed(2) || "—" }}
+              </div>
+              <div class="score-label">Moyenne Générale</div>
+              <div class="score-rating">
+                <span
+                  class="rating-badge"
+                  [ngClass]="{
+                    excellent: bulletin.moyenneGenerale! >= 16,
+                    'very-good':
+                      bulletin.moyenneGenerale! >= 14 &&
+                      bulletin.moyenneGenerale! < 16,
+                    good:
+                      bulletin.moyenneGenerale! >= 12 &&
+                      bulletin.moyenneGenerale! < 14,
+                    satisfactory:
+                      bulletin.moyenneGenerale! >= 10 &&
+                      bulletin.moyenneGenerale! < 12,
+                    insufficient: bulletin.moyenneGenerale! < 10
+                  }"
+                >
+                  <span *ngIf="bulletin.moyenneGenerale! >= 16">Excellent</span>
+                  <span
+                    *ngIf="
+                      bulletin.moyenneGenerale! >= 14 &&
+                      bulletin.moyenneGenerale! < 16
+                    "
+                    >Très Bien</span
+                  >
+                  <span
+                    *ngIf="
+                      bulletin.moyenneGenerale! >= 12 &&
+                      bulletin.moyenneGenerale! < 14
+                    "
+                    >Bien</span
+                  >
+                  <span
+                    *ngIf="
+                      bulletin.moyenneGenerale! >= 10 &&
+                      bulletin.moyenneGenerale! < 12
+                    "
+                    >Satisfaisant</span
+                  >
+                  <span *ngIf="bulletin.moyenneGenerale! < 10"
+                    >Insuffisant</span
+                  >
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Details Section -->
+        <div class="details-section">
+          <h3>Informations du Bulletin</h3>
+          <div class="detail-row">
+            <div class="detail-item">
+              <span class="detail-label">Session</span>
+              <span class="detail-value">{{
+                bulletin.session?.libelle || "—"
+              }}</span>
+            </div>
+            <div class="detail-item">
+              <span class="detail-label">Semestre</span>
+              <span class="detail-value">{{
+                bulletin.session?.semestre || "—"
+              }}</span>
+            </div>
+          </div>
+          <div class="detail-row">
+            <div class="detail-item">
+              <span class="detail-label">Groupe</span>
+              <span class="detail-value">{{
+                bulletin.groupe?.nom || "—"
+              }}</span>
+            </div>
+            <div class="detail-item">
+              <span class="detail-label">Spécialité</span>
+              <span class="detail-value">{{
+                bulletin.groupe?.specialite?.nom || "—"
+              }}</span>
+            </div>
+          </div>
+          <div class="detail-row">
+            <div class="detail-item full-width">
+              <span class="detail-label">Date de Validation</span>
+              <span class="detail-value">
+                {{
+                  bulletin.dateValidation
+                    ? (bulletin.dateValidation | date : "dd/MM/yyyy")
+                    : "Non validé"
+                }}
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Notes Section -->
+      <div class="notes-section">
+        <div class="section-header notes-header">
+          <div>
+            <p class="section-eyebrow">Résultats par matière</p>
+            <h3>Notes</h3>
+          </div>
+          <div class="notes-status" *ngIf="notesLoading">
+            <span class="dot-loader"></span>
+            Chargement des notes...
+          </div>
+          <div class="notes-status error" *ngIf="!notesLoading && notesError">
+            {{ notesError }}
+          </div>
+        </div>
+
+        <div
+          *ngIf="!notesLoading && notes.length > 0; else notesFallback"
+          class="notes-grid"
+        >
+          <div class="note-card" *ngFor="let note of notes">
+            <div class="note-header">
+              <div class="note-course">
+                {{ note.cours?.titre || note.cours?.nom || "Cours" }}
+              </div>
+              <div class="note-badge">
+                {{
+                  note.valeur != null ? (note.valeur | number : "1.0-2") : "—"
+                }}
+              </div>
+            </div>
+            <div class="note-meta" *ngIf="note.commentaire || note.cours?.code">
+              <span class="note-tag" *ngIf="note.cours?.code"
+                >Code: {{ note.cours?.code }}</span
+              >
+              <span class="note-tag" *ngIf="note.commentaire">{{
+                note.commentaire
+              }}</span>
+            </div>
+          </div>
+        </div>
+
+        <ng-template #notesFallback>
+          <div class="notes-empty" *ngIf="!notesLoading">
+            Aucune note disponible
+          </div>
+        </ng-template>
+      </div>
+
+      <!-- Actions -->
+      <div class="bulletin-actions">
+        <button mat-raised-button color="accent" (click)="goBack()">
+          <mat-icon>arrow_back</mat-icon>
+          Retour au tableau de bord
+        </button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Footer -->
+<footer class="footer">
+  <div class="container">
+    <div class="footer-content">
+      <div class="footer-section">
+        <h3>Navigation</h3>
+        <ul>
+          <li><a routerLink="/dashboard-etudiant">Accueil</a></li>
+          <li><a routerLink="/mes-cours">Mes Cours</a></li>
+          <li><a routerLink="/bulletin">Mon Bulletin</a></li>
+          <li><a routerLink="/calender">Calendrier</a></li>
+        </ul>
+      </div>
+      <div class="footer-section">
+        <h3>Contact</h3>
+        <p>Email: contact@iit.tn</p>
+        <p>Tél: +216 XX XXX XXX</p>
+      </div>
+      <div class="footer-section">
+        <h3>Adresse</h3>
+        <p>Institut International de Technologie</p>
+        <p>Tunis, Tunisie</p>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>&copy; 2024 IIT. Tous droits réservés.</p>
+    </div>
+  </div>
+</footer>

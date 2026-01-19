@@ -1,0 +1,153 @@
+<!-- Navigation -->
+<nav class="navbar">
+  <a class="brand" routerLink="/home"
+    ><img
+      src="https://dummyimage.com/50x50/0f4c81/ffffff&text=FL"
+      alt="Logo"
+      class="logo"
+    /><span>Faculté Learning</span></a
+  >
+  <div class="nav-links">
+    <a
+      routerLink="/dashboard-etudiant"
+      routerLinkActive="active-link"
+      [routerLinkActiveOptions]="{ exact: true }"
+      >Accueil</a
+    >
+    <a routerLink="/mes-cours" routerLinkActive="active-link">Mes Cours</a>
+    <a routerLink="/bulletin" routerLinkActive="active-link">Mon Bulletin</a>
+    <a routerLink="/calender" routerLinkActive="active-link">Calendrier</a>
+    <a (click)="logout()" class="nav-link primary">Déconnexion</a>
+  </div>
+</nav>
+
+<!-- Hero Section -->
+<section class="hero-section">
+  <div class="container">
+    <h1>Mes Cours Inscrits</h1>
+    <p *ngIf="currentUser">{{ currentUser.prenom }} {{ currentUser.nom }}</p>
+    <p class="subtitle">
+      Retrouvez tous les cours auxquels vous êtes inscrit(e)
+    </p>
+  </div>
+</section>
+
+<!-- Cours Grid -->
+<section class="cours-section">
+  <div class="container">
+    <div *ngIf="loading" class="loading-container">
+      <div class="spinner"></div>
+      <p>Chargement de vos cours...</p>
+    </div>
+
+    <div *ngIf="!loading && mesCoursInscrits.length > 0" class="cours-grid">
+      <div
+        *ngFor="let cours of mesCoursInscrits"
+        class="cours-card"
+        (click)="goToCours(cours.id)"
+      >
+        <div class="badge-inscrit">Inscrit</div>
+        <div class="card-header">
+          <svg
+            class="icon-cours"
+            viewBox="0 0 24 24"
+            fill="none"
+            xmlns="http://www.w3.org/2000/svg"
+          >
+            <path
+              d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+          <h3>{{ cours.titre }}</h3>
+        </div>
+        <p class="cours-description">{{ cours.description }}</p>
+        <div class="cours-meta">
+          <div class="meta-item">
+            <svg
+              class="icon-small"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+            >
+              <circle cx="12" cy="12" r="10" stroke-width="2" />
+              <path d="M12 6v6l4 2" stroke-width="2" stroke-linecap="round" />
+            </svg>
+            <span>{{ cours.dureeHeures }} heures</span>
+          </div>
+          <div class="meta-item" *ngIf="cours.formateur">
+            <svg
+              class="icon-small"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+            >
+              <path
+                d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </svg>
+            <span>{{ cours.formateur.prenom }} {{ cours.formateur.nom }}</span>
+          </div>
+        </div>
+        <button class="btn-voir">Voir le cours</button>
+      </div>
+    </div>
+
+    <div *ngIf="!loading && mesCoursInscrits.length === 0" class="empty-state">
+      <svg
+        class="empty-icon"
+        viewBox="0 0 24 24"
+        fill="none"
+        xmlns="http://www.w3.org/2000/svg"
+      >
+        <path
+          d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        />
+      </svg>
+      <h2>Aucun cours inscrit</h2>
+      <p>Vous n'êtes inscrit à aucun cours pour le moment.</p>
+      <button class="btn-cta" routerLink="/dashboard-etudiant">
+        Découvrir les cours
+      </button>
+    </div>
+  </div>
+</section>
+
+<!-- Footer -->
+<footer class="footer">
+  <div class="container">
+    <div class="footer-content">
+      <div class="footer-section">
+        <h3>Navigation</h3>
+        <ul>
+          <li><a routerLink="/dashboard-etudiant">Accueil</a></li>
+          <li><a routerLink="/mes-cours">Mes Cours</a></li>
+          <li><a routerLink="/calender">Calendrier</a></li>
+        </ul>
+      </div>
+      <div class="footer-section">
+        <h3>Contact</h3>
+        <p>Email: contact@iit.tn</p>
+        <p>Tél: +216 XX XXX XXX</p>
+      </div>
+      <div class="footer-section">
+        <h3>Adresse</h3>
+        <p>Institut International de Technologie</p>
+        <p>Tunis, Tunisie</p>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>&copy; 2024 IIT. Tous droits réservés.</p>
+    </div>
+  </div>
+</footer>

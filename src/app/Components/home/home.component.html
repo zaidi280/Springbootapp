@@ -1,0 +1,170 @@
+<nav class="navbar">
+  <a class="brand" routerLink="/home" aria-label="Accueil">
+    <img
+      src="https://dummyimage.com/50x50/0f4c81/ffffff&text=FL"
+      alt="Logo Faculté"
+      class="logo"
+    />
+    <span>Faculté Learning</span>
+  </a>
+  <div class="nav-links" *ngIf="isLoggedIn; else guestNav">
+    <ng-container *ngIf="roleName === 'ETUDIANT'; else formateurNav">
+      <a routerLink="/dashboard-etudiant">Accueil</a>
+      <a routerLink="/mes-cours">Mes Cours</a>
+      <a routerLink="/bulletin">Mon Bulletin</a>
+      <a routerLink="/calender">Calendrier</a>
+      <button (click)="logout()" class="logout-btn">Déconnexion</button>
+    </ng-container>
+    <ng-template #formateurNav>
+      <a routerLink="/mes-cour-formateur">Mes Cours</a>
+      <button (click)="logout()" class="logout-btn">Déconnexion</button>
+    </ng-template>
+  </div>
+  <ng-template #guestNav>
+    <a class="nav-link primary" routerLink="/login">Connexion</a>
+  </ng-template>
+</nav>
+
+<section class="hero-carousel">
+  <div class="slides">
+    <div
+      *ngFor="let img of carouselImages"
+      class="slide"
+      [style.background-image]="'url(' + img + ')'"
+    >
+      <div class="hero-overlay">
+        <h1>We inspire minds!</h1>
+        <p>Excellence, Innovation, Avenir</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="formations section">
+  <div class="section-header">
+    <h2><span class="highlight">Découvrir</span><br />nos formations</h2>
+    <a
+      [routerLink]="
+        isLoggedIn
+          ? roleName === 'ETUDIANT'
+            ? '/dashboard-etudiant'
+            : '/mes-cour-formateur'
+          : '/login'
+      "
+      class="btn-primary"
+      >Voir Nos Formations</a
+    >
+  </div>
+
+  <div class="formation-grid" *ngIf="!loading">
+    <article
+      class="formation-card"
+      *ngFor="let spec of specialites"
+      (click)="goToSpecialite(spec.id)"
+    >
+      <div
+        class="card-image"
+        [style.background-image]="
+          'url(' +
+          (spec.imageUrl ||
+            'https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?q=80&w=400&auto=format&fit=crop') +
+          ')'
+        "
+      ></div>
+      <div class="card-content">
+        <span class="card-tag">Formation</span>
+        <h3>{{ spec.nom?.toUpperCase() }}</h3>
+        <a class="card-link">En Savoir Plus →</a>
+      </div>
+    </article>
+  </div>
+
+  <div class="loading" *ngIf="loading">Chargement des formations...</div>
+</section>
+
+<section class="about-section section">
+  <div class="about-content">
+    <h2>
+      <span class="highlight">L'IIT</span><br />votre passerelle à
+      l'international
+    </h2>
+    <p>
+      L'Institut International de Technologie accueille plus de 1 000 étudiants
+      internationaux, dont plus de 700 en ingénierie, originaires de tous les
+      continents. Mobilité étudiante (L,M,D), parcours bi-diplômants, Erasmus,
+      accords d'échanges d'étudiants, et collaborations internationales.
+    </p>
+  </div>
+  <div class="about-media">
+    <img
+      src="https://images.unsplash.com/photo-1523240795612-9a054b0db644?q=80&w=1200&auto=format&fit=crop"
+      alt="Étudiants"
+    />
+  </div>
+</section>
+
+<section class="stats section">
+  <div class="stat-item">
+    <div class="stat-icon">🏛️</div>
+    <div class="stat-number">21+</div>
+    <div class="stat-label">Universités<br />conventionnés</div>
+  </div>
+  <div class="stat-item">
+    <div class="stat-icon">🤝</div>
+    <div class="stat-number">50+</div>
+    <div class="stat-label">Entreprises<br />partenaires</div>
+  </div>
+  <div class="stat-item">
+    <div class="stat-icon">📜</div>
+    <div class="stat-number">20+</div>
+    <div class="stat-label">Certifications<br />International</div>
+  </div>
+</section>
+
+<section id="partners" class="partners section">
+  <h2>Nos partenaires</h2>
+  <div class="partner-grid">
+    <img
+      alt="Partner A"
+      src="https://dummyimage.com/160x60/f8f9fa/0f4c81&text=Partner+A"
+    />
+    <img
+      alt="Partner B"
+      src="https://dummyimage.com/160x60/f8f9fa/0f4c81&text=Partner+B"
+    />
+    <img
+      alt="Partner C"
+      src="https://dummyimage.com/160x60/f8f9fa/0f4c81&text=Partner+C"
+    />
+    <img
+      alt="Partner D"
+      src="https://dummyimage.com/160x60/f8f9fa/0f4c81&text=Partner+D"
+    />
+    <img
+      alt="Partner E"
+      src="https://dummyimage.com/160x60/f8f9fa/0f4c81&text=Partner+E"
+    />
+    <img
+      alt="Partner F"
+      src="https://dummyimage.com/160x60/f8f9fa/0f4c81&text=Partner+F"
+    />
+  </div>
+</section>
+
+<footer class="footer">
+  <div class="footer-col">
+    <h3>Navigation</h3>
+    <p><a routerLink="/home">Accueil</a></p>
+    <p><a routerLink="/login">Connexion</a></p>
+  </div>
+  <div class="footer-col">
+    <h3>Contact</h3>
+    <p>Email : contact@faculte.example</p>
+    <p>Téléphone : +216 71 000 000</p>
+  </div>
+  <div class="footer-col">
+    <h3>Adresse</h3>
+    <p>123 Avenue du Savoir</p>
+    <p>Tunis, Tunisie</p>
+  </div>
+</footer>

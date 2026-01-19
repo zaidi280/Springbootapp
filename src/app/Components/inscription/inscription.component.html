@@ -1,0 +1,179 @@
+<nav class="navbar">
+  <a class="brand" routerLink="/home"
+    ><img
+      src="https://dummyimage.com/50x50/0f4c81/ffffff&text=FL"
+      alt="Logo"
+      class="logo"
+    /><span>Faculté Learning</span></a
+  >
+  <div class="nav-links">
+    <a
+      routerLink="/dashboard-etudiant"
+      routerLinkActive="active-link"
+      [routerLinkActiveOptions]="{ exact: true }"
+      >Accueil</a
+    >
+    <a routerLink="/mes-cours" routerLinkActive="active-link">Mes Cours</a>
+    <a routerLink="/bulletin" routerLinkActive="active-link">Mon Bulletin</a>
+    <a routerLink="/calender" routerLinkActive="active-link">Calendrier</a>
+    <a (click)="logout()" class="nav-link primary">Déconnexion</a>
+  </div>
+</nav>
+
+<!-- Loading State -->
+<div *ngIf="loading" class="loading-container">
+  <mat-spinner diameter="50"></mat-spinner>
+  <p>Chargement du cours...</p>
+</div>
+
+<!-- Error State -->
+<div *ngIf="!loading && error" class="error-container">
+  <div class="error-content">
+    <mat-icon>error_outline</mat-icon>
+    <h2>{{ error }}</h2>
+    <button mat-raised-button color="primary" (click)="goBack()">
+      Retour à l'accueil
+    </button>
+  </div>
+</div>
+
+<!-- Inscription Page -->
+<div *ngIf="!loading && !error && cours" class="inscription-container">
+  <button mat-button class="back-btn" (click)="goBack()">
+    <mat-icon>arrow_back</mat-icon>
+    Retour
+  </button>
+
+  <div class="container">
+    <!-- Course Header -->
+    <div class="course-card">
+      <div class="course-header">
+        <div class="header-top">
+          <div class="code-badge" *ngIf="cours.code">{{ cours.code }}</div>
+          <h1>{{ cours.titre || cours.nom || "Sans titre" }}</h1>
+        </div>
+        <p class="course-subtitle" *ngIf="cours.specialite">
+          <mat-icon>school</mat-icon>
+          {{ cours.specialite.nom }}
+        </p>
+      </div>
+
+      <!-- Course Details -->
+      <mat-card class="details-card">
+        <mat-card-content>
+          <div class="details-grid">
+            <div class="detail-item" *ngIf="cours.formateur">
+              <mat-icon>person</mat-icon>
+              <div>
+                <p class="label">Formateur</p>
+                <p class="value">
+                  {{ cours.formateur.nom }} {{ cours.formateur.prenom }}
+                </p>
+              </div>
+            </div>
+
+            <div class="detail-item" *ngIf="cours.dureeHeures">
+              <mat-icon>schedule</mat-icon>
+              <div>
+                <p class="label">Durée</p>
+                <p class="value">{{ cours.dureeHeures }} heures</p>
+              </div>
+            </div>
+
+            <div class="detail-item" *ngIf="cours.groupes?.length">
+              <mat-icon>group</mat-icon>
+              <div>
+                <p class="label">Groupes</p>
+                <p class="value">{{ cours.groupes?.length }} groupe(s)</p>
+              </div>
+            </div>
+
+            <div class="detail-item" *ngIf="cours.session?.semestre">
+              <mat-icon>event</mat-icon>
+              <div>
+                <p class="label">Semestre</p>
+                <p class="value">{{ cours.session?.semestre }}</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Course Description -->
+          <div class="description-section" *ngIf="cours.description">
+            <h3>Description du cours</h3>
+            <p>{{ cours.description }}</p>
+          </div>
+        </mat-card-content>
+      </mat-card>
+
+      <!-- Inscription Section -->
+      <mat-card class="inscription-card">
+        <mat-card-header>
+          <mat-icon mat-card-avatar>assignment</mat-icon>
+          <mat-card-title>Inscription au cours</mat-card-title>
+        </mat-card-header>
+        <mat-card-content>
+          <div class="student-info">
+            <p>
+              <strong>Étudiant :</strong> {{ currentUser?.prenom }}
+              {{ currentUser?.nom }}
+            </p>
+            <p>
+              <strong>Email :</strong>
+              {{ currentUser?.email || "Non renseigné" }}
+            </p>
+          </div>
+
+          <div class="inscription-status" *ngIf="isAlreadyInscribed">
+            <mat-icon class="success-icon">check_circle</mat-icon>
+            <p>Vous êtes déjà inscrit à ce cours</p>
+          </div>
+
+          <div class="inscription-notice">
+            <mat-icon>info</mat-icon>
+            <p>
+              En cliquant sur le bouton ci-dessous, vous confirmerez votre
+              inscription à ce cours. Vous pourrez alors accéder au contenu et
+              participer aux activités.
+            </p>
+          </div>
+        </mat-card-content>
+        <mat-card-actions>
+          <button
+            mat-raised-button
+            color="primary"
+            (click)="inscrire()"
+            [disabled]="isAlreadyInscribed || inscribing"
+          >
+            <mat-icon>{{ isAlreadyInscribed ? "done" : "add" }}</mat-icon>
+            {{ isAlreadyInscribed ? "Inscrit" : "Confirmer l'inscription" }}
+          </button>
+        </mat-card-actions>
+      </mat-card>
+    </div>
+  </div>
+</div>
+
+<!-- Footer -->
+<footer class="footer">
+  <div class="footer-container">
+    <div class="footer-col">
+      <h3>Navigation</h3>
+      <p><a routerLink="/dashboard-etudiant">Accueil</a></p>
+      <p><a routerLink="/mes-cours">Mes Cours</a></p>
+      <p><a routerLink="/calender">Calendrier</a></p>
+    </div>
+    <div class="footer-col">
+      <h3>Contact</h3>
+      <p>Email : contact@iit.ens.tn</p>
+      <p>Téléphone : +216 71 000 000</p>
+    </div>
+    <div class="footer-col">
+      <h3>Adresse</h3>
+      <p>Institut International de Technologie</p>
+      <p>Sfax, Tunisie</p>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <p>&copy; 2025 IIT. Tous droits réservés.</p>
+  </div>
+</footer>

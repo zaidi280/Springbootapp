@@ -1,0 +1,137 @@
+/* Login Container */
+.login-container {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100vh;
+  background: linear-gradient(
+    to right,
+    #eef2f3,
+    #dbe6f6
+  ); /* Soft gradient background */
+  gap: 80px; /* Adjusted spacing */
+}
+
+/* Image Section */
+.login-image img {
+  max-width: 100%;
+  width: 480px;
+  transition: transform 0.3s ease-in-out;
+}
+
+.login-image img:hover {
+  transform: scale(1.05); /* Subtle hover effect */
+}
+
+/* Form Container */
+.login-form {
+  flex: 1;
+  max-width: 420px;
+  background: white;
+  padding: 45px;
+  border-radius: 14px;
+  box-shadow: 0 5px 15px rgba(0, 0, 0, 0.15);
+  text-align: center;
+  transition: all 0.3s ease-in-out;
+}
+
+.login-form:hover {
+  transform: translateY(-5px); /* Slight lift effect */
+}
+
+/* Headings */
+h2 {
+  color: #2c3e50;
+  font-size: 24px;
+  font-weight: bold;
+  margin-bottom: 10px;
+}
+
+p {
+  color: #7f8c8d;
+  font-size: 14px;
+  margin-bottom: 20px;
+}
+
+/* Input Fields */
+mat-form-field {
+  width: 100%;
+  margin-bottom: 18px;
+}
+
+mat-form-field .mat-mdc-text-field-wrapper {
+  border-radius: 8px;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+  transition: all 0.3s ease-in-out;
+}
+
+mat-form-field .mat-mdc-text-field-wrapper:hover,
+mat-form-field .mat-mdc-text-field-wrapper:focus-within {
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+}
+
+/* Login Button */
+.login-btn {
+  width: 100%;
+  padding: 14px;
+  font-size: 17px;
+  font-weight: bold;
+  text-transform: uppercase;
+  border-radius: 8px;
+  background: linear-gradient(90deg, #0f4c81 0%, #1a6fa0 100%);
+  color: white;
+  box-shadow: 0 4px 8px rgba(15, 76, 129, 0.2);
+  transition: all 0.3s ease-in-out;
+}
+
+.login-btn:hover {
+  background: linear-gradient(90deg, #1a6fa0 0%, #0f4c81 100%);
+  box-shadow: 0 6px 12px rgba(15, 76, 129, 0.3);
+  transform: translateY(-2px);
+}
+
+.login-btn:active {
+  transform: translateY(1px);
+}
+
+/* Responsive Design */
+@media (max-width: 900px) {
+  .login-container {
+    flex-direction: column;
+    gap: 30px; /* Reduce space between elements */
+  }
+
+  .login-image {
+    order: -1;
+    width: 120%;
+  }
+
+  .login-form {
+    width: 90%;
+  }
+}
+
+/* Snackbar for Error Messages */
+.error-snackbar {
+  background-color: #d32f2f;
+  color: white;
+  font-weight: bold;
+  text-align: center;
+}
+.register-text {
+  margin-top: 15px;
+  font-size: 14px;
+  color: #666;
+}
+
+.register-link {
+  color: #0f4c81;
+  font-weight: bold;
+  text-decoration: none;
+  transition: color 0.3s ease-in-out;
+}
+
+.register-link:hover {
+  color: #1a6fa0;
+  text-decoration: underline;
+}

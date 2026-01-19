@@ -1,0 +1,95 @@
+<nav class="navbar" *ngIf="showNavbar">
+  <a class="brand" routerLink="/home"
+    ><img
+      src="https://dummyimage.com/50x50/0f4c81/ffffff&text=FL"
+      alt="Logo"
+      class="logo"
+    /><span>Faculté Learning</span></a
+  >
+  <div class="nav-links">
+    <a
+      routerLink="/dashboard-etudiant"
+      routerLinkActive="active-link"
+      [routerLinkActiveOptions]="{ exact: true }"
+      >Accueil</a
+    >
+    <a routerLink="/mes-cours" routerLinkActive="active-link">Mes Cours</a>
+    <a routerLink="/bulletin" routerLinkActive="active-link">Mon Bulletin</a>
+    <a routerLink="/calender" routerLinkActive="active-link">Calendrier</a>
+    <a (click)="logout()" class="nav-link primary">Déconnexion</a>
+  </div>
+</nav>
+
+<div class="cours-container">
+  <h1 class="title">Liste des Cours</h1>
+
+  <div *ngIf="loading" class="loading-container">
+    <mat-spinner diameter="50"></mat-spinner>
+    <p>Chargement des cours...</p>
+  </div>
+
+  <div *ngIf="!loading && coursList.length === 0" class="no-data">
+    <mat-icon>info</mat-icon>
+    <p>Aucun cours disponible</p>
+  </div>
+
+  <div class="cards-grid" *ngIf="!loading && coursList.length > 0">
+    <mat-card class="cours-card" *ngFor="let cours of coursList">
+      <mat-card-header>
+        <div mat-card-avatar class="code-chip" *ngIf="cours.code">
+          {{ cours.code }}
+        </div>
+        <mat-card-title>{{
+          cours.titre || cours.nom || "Sans titre"
+        }}</mat-card-title>
+        <mat-card-subtitle *ngIf="cours.formateur">
+          Formateur: {{ cours.formateur.nom }} {{ cours.formateur.prenom }}
+        </mat-card-subtitle>
+        <mat-card-subtitle *ngIf="cours.specialite">
+          Spécialité: {{ cours.specialite.nom }}
+        </mat-card-subtitle>
+      </mat-card-header>
+
+      <mat-card-content>
+        <div class="course-info">
+          <div class="info-item">
+            <mat-icon>description</mat-icon>
+            <p>{{ cours.description || "Pas de description" }}</p>
+          </div>
+
+          <div class="info-item" *ngIf="cours.dureeHeures">
+            <mat-icon>schedule</mat-icon>
+            <p>Durée: {{ cours.dureeHeures }} h</p>
+          </div>
+
+          <div class="info-item" *ngIf="cours.session?.libelle">
+            <mat-icon>event</mat-icon>
+            <p>Session: {{ cours.session?.libelle }}</p>
+          </div>
+
+          <div class="info-item" *ngIf="cours.session?.semestre">
+            <mat-icon>school</mat-icon>
+            <p>Semestre: {{ cours.session?.semestre }}</p>
+          </div>
+
+          <div class="info-item" *ngIf="cours.groupes?.length">
+            <mat-icon>group</mat-icon>
+            <p>Groupes: {{ cours.groupes?.length || 0 }}</p>
+          </div>
+        </div>
+      </mat-card-content>
+
+      <mat-card-actions>
+        <button
+          mat-button
+          color="primary"
+          [routerLink]="['/inscription', cours.id]"
+          [disabled]="!cours.id"
+        >
+          <mat-icon>visibility</mat-icon>
+          Voir détails
+        </button>
+      </mat-card-actions>
+    </mat-card>
+  </div>
+</div>

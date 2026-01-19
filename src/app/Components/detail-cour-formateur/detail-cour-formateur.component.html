@@ -1,0 +1,439 @@
+<nav class="navbar">
+  <a class="brand" routerLink="/home">
+    <img
+      src="https://dummyimage.com/50x50/0f4c81/ffffff&text=FL"
+      alt="Logo"
+      class="logo"
+    />
+    <span>Faculté Learning</span>
+  </a>
+  <div class="nav-links">
+    <a routerLink="/mes-cour-formateur" routerLinkActive="active-link"
+      >Mes Cours</a
+    >
+    <a (click)="logout()" class="nav-link primary">Déconnexion</a>
+  </div>
+</nav>
+
+<!-- Loading State -->
+<div *ngIf="loading" class="loading-container">
+  <mat-spinner diameter="50"></mat-spinner>
+  <p>Chargement du cours...</p>
+</div>
+
+<!-- Error State -->
+<div *ngIf="!loading && error" class="error-container">
+  <mat-icon>error</mat-icon>
+  <p>{{ error }}</p>
+  <button mat-raised-button color="primary" (click)="retour()">Retour</button>
+</div>
+
+<!-- Course Detail -->
+<div *ngIf="!loading && cours && !error" class="detail-container">
+  <div class="container">
+    <!-- Back Button -->
+    <button mat-button class="back-btn" (click)="retour()">
+      <mat-icon>arrow_back</mat-icon>
+      Retour aux cours
+    </button>
+
+    <!-- Course Header -->
+    <div class="course-header">
+      <div class="header-content">
+        <div class="code-badge" *ngIf="cours.code">{{ cours.code }}</div>
+        <h1>{{ cours.titre || cours.nom || "Sans titre" }}</h1>
+        <p class="specialite" *ngIf="cours.specialite">
+          <mat-icon>school</mat-icon>
+          {{ cours.specialite.nom }}
+        </p>
+      </div>
+    </div>
+
+    <!-- Tabs Navigation -->
+    <mat-tab-group
+      [selectedIndex]="selectedTab"
+      (selectedIndexChange)="changeTab($event)"
+      class="tabs-container"
+    >
+      <!-- Tab 1: Cours Content -->
+      <mat-tab label="Cours">
+        <div class="tab-content">
+          <!-- Course Description -->
+          <mat-card class="info-card">
+            <mat-card-header>
+              <mat-icon mat-card-avatar>description</mat-icon>
+              <mat-card-title>Description du cours</mat-card-title>
+            </mat-card-header>
+            <mat-card-content>
+              <p>{{ cours.description || "Aucune description disponible" }}</p>
+
+              <div class="course-details">
+                <div class="detail-chip" *ngIf="cours.dureeHeures">
+                  <mat-icon>schedule</mat-icon>
+                  <span>{{ cours.dureeHeures }} heures</span>
+                </div>
+                <div class="detail-chip" *ngIf="cours.formateur">
+                  <mat-icon>person</mat-icon>
+                  <span
+                    >{{ cours.formateur.nom }}
+                    {{ cours.formateur.prenom }}</span
+                  >
+                </div>
+                <div class="detail-chip" *ngIf="cours.groupes?.length">
+                  <mat-icon>group</mat-icon>
+                  <span>{{ cours.groupes?.length }} groupe(s)</span>
+                </div>
+              </div>
+            </mat-card-content>
+          </mat-card>
+
+          <!-- Upload Section -->
+          <mat-card class="upload-card">
+            <mat-card-header>
+              <mat-icon mat-card-avatar>cloud_upload</mat-icon>
+              <mat-card-title>Ajouter du contenu</mat-card-title>
+              <mat-card-subtitle
+                >Téléchargez des documents PDF pour vos
+                étudiants</mat-card-subtitle
+              >
+            </mat-card-header>
+            <mat-card-content>
+              <div class="upload-zone">
+                <input
+                  #fileInput
+                  type="file"
+                  accept=".pdf"
+                  multiple
+                  hidden
+                  (change)="onFileSelected($event)"
+                />
+
+                <div class="upload-area" (click)="openFileInput()">
+                  <mat-icon class="upload-icon">cloud_upload</mat-icon>
+                  <p class="upload-text">
+                    Cliquez pour sélectionner des fichiers PDF
+                  </p>
+                  <p class="upload-hint">ou glissez-déposez vos fichiers ici</p>
+                </div>
+
+                <div *ngIf="selectedFiles.length > 0" class="selected-files">
+                  <h4>Fichiers sélectionnés:</h4>
+                  <div class="file-list">
+                    <div *ngFor="let file of selectedFiles" class="file-item">
+                      <mat-icon>insert_drive_file</mat-icon>
+                      <span>{{ file.name }}</span>
+                    </div>
+                  </div>
+                  <button
+                    mat-raised-button
+                    color="primary"
+                    (click)="uploadFiles()"
+                    [disabled]="uploading"
+                  >
+                    <mat-icon>upload</mat-icon>
+                    {{ uploading ? "Téléchargement..." : "Télécharger" }}
+                  </button>
+                </div>
+              </div>
+            </mat-card-content>
+          </mat-card>
+
+          <!-- Uploaded Files Display -->
+          <div class="files-section" *ngIf="uploadedFiles.length > 0">
+            <h3 class="section-title">
+              <mat-icon>folder</mat-icon>
+              Documents du cours
+            </h3>
+            <div class="files-grid">
+              <mat-card
+                *ngFor="let file of uploadedFiles; let i = index"
+                class="file-card"
+              >
+                <div class="file-icon">
+                  <mat-icon>picture_as_pdf</mat-icon>
+                </div>
+                <div class="file-info">
+                  <h4>{{ file.name }}</h4>
+                  <p class="file-date">
+                    {{ file.uploadDate | date: "dd/MM/yyyy" }}
+                  </p>
+                </div>
+                <div class="file-actions">
+                  <button
+                    mat-icon-button
+                    (click)="downloadFile(file)"
+                    matTooltip="Télécharger"
+                  >
+                    <mat-icon>download</mat-icon>
+                  </button>
+                  <button
+                    mat-icon-button
+                    color="warn"
+                    (click)="removeFile(i)"
+                    matTooltip="Supprimer"
+                  >
+                    <mat-icon>delete</mat-icon>
+                  </button>
+                </div>
+              </mat-card>
+            </div>
+          </div>
+
+          <!-- Empty State -->
+          <div *ngIf="uploadedFiles.length === 0" class="empty-files">
+            <mat-icon>folder_open</mat-icon>
+            <p>Aucun document téléchargé pour le moment</p>
+          </div>
+        </div>
+      </mat-tab>
+
+      <!-- Tab 2: Participants -->
+      <mat-tab label="Participants">
+        <div class="tab-content">
+          <mat-card class="participants-card">
+            <mat-card-header>
+              <mat-icon mat-card-avatar>group</mat-icon>
+              <mat-card-title>Liste des participants</mat-card-title>
+              <mat-card-subtitle *ngIf="participants.length > 0">
+                {{ participants.length }} étudiant(s) inscrit(s)
+              </mat-card-subtitle>
+            </mat-card-header>
+            <mat-card-content>
+              <!-- Loading State -->
+              <div *ngIf="loadingParticipants" class="loading-participants">
+                <mat-spinner diameter="40"></mat-spinner>
+                <p>Chargement des participants...</p>
+              </div>
+
+              <!-- Error State -->
+              <div
+                *ngIf="!loadingParticipants && participantsError"
+                class="error-participants"
+              >
+                <mat-icon>error</mat-icon>
+                <p>{{ participantsError }}</p>
+              </div>
+
+              <!-- Participants Table -->
+              <div
+                *ngIf="
+                  !loadingParticipants &&
+                  !participantsError &&
+                  participants.length > 0
+                "
+                class="participants-table-container"
+              >
+                <table class="participants-table">
+                  <thead>
+                    <tr>
+                      <th class="col-name">
+                        <mat-icon>person</mat-icon>
+                        Prénom / Nom de famille
+                      </th>
+                      <th class="col-role">
+                        <mat-icon>badge</mat-icon>
+                        Rôles
+                      </th>
+                      <th class="col-group">
+                        <mat-icon>group_work</mat-icon>
+                        Groupes
+                      </th>
+                      <th class="col-email">
+                        <mat-icon>email</mat-icon>
+                        Email
+                      </th>
+                      <th class="col-action">
+                        <mat-icon>settings</mat-icon>
+                        Action
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr
+                      *ngFor="let etudiant of participants; let i = index"
+                      [class.even-row]="i % 2 === 0"
+                    >
+                      <td class="col-name">
+                        <div class="student-name">
+                          <span class="initials">{{
+                            getInitials(etudiant.prenom, etudiant.nom)
+                          }}</span>
+                          <span class="full-name"
+                            >{{ etudiant.prenom }} {{ etudiant.nom }}</span
+                          >
+                        </div>
+                      </td>
+                      <td class="col-role">
+                        <span class="role-badge">Étudiant</span>
+                      </td>
+                      <td class="col-group">
+                        {{ etudiant.groupe?.nom || "Aucun groupe" }}
+                      </td>
+                      <td class="col-email">
+                        {{ etudiant.email || "Non renseigné" }}
+                      </td>
+                      <td class="col-action">
+                        <div class="action-buttons">
+                          <button
+                            *ngIf="!hasNote(etudiant.id)"
+                            mat-raised-button
+                            color="primary"
+                            (click)="openAddNoteDialog(etudiant)"
+                            class="action-btn"
+                          >
+                            <mat-icon>add</mat-icon>
+                            Ajouter
+                          </button>
+                          <button
+                            *ngIf="hasNote(etudiant.id)"
+                            mat-raised-button
+                            color="accent"
+                            (click)="openEditNoteDialog(etudiant)"
+                            class="action-btn"
+                          >
+                            <mat-icon>edit</mat-icon>
+                            Modifier
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+
+              <!-- Empty State -->
+              <div
+                *ngIf="
+                  !loadingParticipants &&
+                  !participantsError &&
+                  participants.length === 0
+                "
+                class="empty-participants"
+              >
+                <mat-icon>people_outline</mat-icon>
+                <p>Aucun étudiant inscrit pour le moment</p>
+              </div>
+            </mat-card-content>
+          </mat-card>
+        </div>
+      </mat-tab>
+
+      <!-- Tab 3: Notes -->
+      <mat-tab label="Notes">
+        <div class="tab-content">
+          <mat-card class="notes-card">
+            <mat-card-header>
+              <mat-icon mat-card-avatar>grade</mat-icon>
+              <mat-card-title>Gestion des notes</mat-card-title>
+              <mat-card-subtitle *ngIf="courseNotes.length > 0">
+                {{ courseNotes.length }} note(s) enregistrée(s)
+              </mat-card-subtitle>
+            </mat-card-header>
+            <mat-card-content>
+              <!-- Loading State -->
+              <div *ngIf="loadingNotes" class="loading-notes">
+                <mat-spinner diameter="40"></mat-spinner>
+                <p>Chargement des notes...</p>
+              </div>
+
+              <!-- Error State -->
+              <div *ngIf="!loadingNotes && notesError" class="error-notes">
+                <mat-icon>error</mat-icon>
+                <p>{{ notesError }}</p>
+              </div>
+
+              <!-- Notes Table -->
+              <div
+                *ngIf="!loadingNotes && !notesError && courseNotes.length > 0"
+                class="notes-table-container"
+              >
+                <table class="notes-table">
+                  <thead>
+                    <tr>
+                      <th class="col-student">
+                        <mat-icon>person</mat-icon>
+                        Étudiant
+                      </th>
+                      <th class="col-note">
+                        <mat-icon>grade</mat-icon>
+                        Note
+                      </th>
+                      <th class="col-comment">
+                        <mat-icon>comment</mat-icon>
+                        Commentaire
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr
+                      *ngFor="let note of courseNotes; let i = index"
+                      [class.even-row]="i % 2 === 0"
+                    >
+                      <td class="col-student">
+                        <div class="student-name">
+                          <span class="initials">{{
+                            getInitials(
+                              note.etudiant?.prenom,
+                              note.etudiant?.nom
+                            )
+                          }}</span>
+                          <span class="full-name">
+                            {{ note.etudiant?.prenom }} {{ note.etudiant?.nom }}
+                          </span>
+                        </div>
+                      </td>
+                      <td class="col-note">
+                        <span
+                          class="note-badge"
+                          [class.note-success]="(note.valeur ?? 0) >= 10"
+                          [class.note-danger]="(note.valeur ?? 0) < 10"
+                        >
+                          {{ note.valeur }}/20
+                        </span>
+                      </td>
+                      <td class="col-comment">
+                        {{ note.commentaire || "Aucun commentaire" }}
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+
+              <!-- Empty State -->
+              <div
+                *ngIf="!loadingNotes && !notesError && courseNotes.length === 0"
+                class="empty-notes"
+              >
+                <mat-icon>assignment</mat-icon>
+                <p>Aucune note enregistrée pour le moment</p>
+              </div>
+            </mat-card-content>
+          </mat-card>
+        </div>
+      </mat-tab>
+    </mat-tab-group>
+  </div>
+</div>
+
+<!-- Footer -->
+<footer class="footer">
+  <div class="footer-container">
+    <div class="footer-col">
+      <h3>Navigation</h3>
+      <p><a routerLink="/mes-cour-formateur">Mes Cours</a></p>
+    </div>
+    <div class="footer-col">
+      <h3>Contact</h3>
+      <p>Email : contact@iit.ens.tn</p>
+      <p>Téléphone : +216 71 000 000</p>
+    </div>
+    <div class="footer-col">
+      <h3>Adresse</h3>
+      <p>Institut International de Technologie</p>
+      <p>Sfax, Tunisie</p>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <p>&copy; 2025 IIT. Tous droits réservés.</p>
+  </div>
+</footer>

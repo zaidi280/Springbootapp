@@ -1,0 +1,202 @@
+﻿<nav class="navbar">
+  <a class="brand" routerLink="/home"
+    ><img
+      src="https://dummyimage.com/50x50/0f4c81/ffffff&text=FL"
+      alt="Logo"
+      class="logo"
+    /><span>Faculté Learning</span></a
+  >
+  <div class="nav-links">
+    <a
+      routerLink="/dashboard-etudiant"
+      routerLinkActive="active-link"
+      [routerLinkActiveOptions]="{ exact: true }"
+      >Accueil</a
+    >
+    <a routerLink="/mes-cours" routerLinkActive="active-link">Mes Cours</a>
+    <a routerLink="/bulletin" routerLinkActive="active-link">Mon Bulletin</a>
+    <a routerLink="/calender" routerLinkActive="active-link">Calendrier</a>
+    <a (click)="logout()" class="nav-link primary">Déconnexion</a>
+  </div>
+</nav>
+
+<div class="specialite-detail" *ngIf="!loading && specialite">
+  <section class="hero-section">
+    <div class="hero-content">
+      <nav class="breadcrumb">
+        <a (click)="goBack()">Accueil</a> <span>/</span> <span>Formation</span>
+        <span>/</span> <span class="current">{{ specialite.nom }}</span>
+      </nav>
+      <div class="hero-text">
+        <p class="formation-label">FORMATION</p>
+        <h1>{{ specialite.nom }}</h1>
+      </div>
+    </div>
+  </section>
+
+  <section class="description-section">
+    <div class="container">
+      <div class="section-header">
+        <p class="section-label">DESCRIPTIONS</p>
+        <h2 class="section-title">PRÉSENTATION DE LA FORMATION</h2>
+      </div>
+
+      <div class="description-grid">
+        <div class="description-content">
+          <div class="description-box">
+            <p>
+              Notre parcours offre une formation complète et exigeante, alliant
+              théorie, pratique et projets encadrés. Vous bénéficiez d'un
+              accompagnement continu par un corps enseignant expérimenté et à
+              l'écoute, avec des évaluations régulières pour mesurer la
+              progression.
+            </p>
+            <p>
+              Au fil des semestres, vous développerez des compétences
+              techniques, méthodologiques et créatives à travers des ateliers,
+              des workshops et des stages en entreprise. L'approche est
+              pluridisciplinaire et orientée vers l'innovation, afin de vous
+              préparer aux défis actuels et futurs du marché.
+            </p>
+            <p>
+              Les diplômés sont prêts à intégrer rapidement le monde
+              professionnel, grâce à une forte culture de projet, des
+              certifications reconnues et des partenariats solides avec des
+              acteurs nationaux et internationaux.
+            </p>
+            <p>
+              Notre parcours offre une formation complète et exigeante, alliant
+              théorie, pratique et projets encadrés. Vous bénéficiez d'un
+              accompagnement continu par un corps enseignant expérimenté et à
+              l'écoute, avec des évaluations régulières pour mesurer la
+              progression.
+            </p>
+            <p>
+              Au fil des semestres, vous développerez des compétences
+              techniques, méthodologiques et créatives à travers des ateliers,
+              des workshops et des stages en entreprise. L'approche est
+              pluridisciplinaire et orientée vers l'innovation, afin de vous
+              préparer aux défis actuels et futurs du marché.
+            </p>
+            <p>
+              Les diplômés sont prêts à intégrer rapidement le monde
+              professionnel, grâce à une forte culture de projet, des
+              certifications reconnues et des partenariats solides avec des
+              acteurs nationaux et internationaux.
+            </p>
+            <p>
+              Au fil des semestres, vous développerez des compétences
+              techniques, méthodologiques et créatives à travers des ateliers,
+              des workshops et des stages en entreprise. L'approche est
+              pluridisciplinaire et orientée vers l'innovation, afin de vous
+              préparer aux défis actuels et futurs du marché.
+            </p>
+          </div>
+        </div>
+
+        <div class="description-sidebar">
+          <div class="info-card">
+            <div class="info-icon">
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+              >
+                <path
+                  d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"
+                />
+              </svg>
+            </div>
+            <h3>Pré-requis</h3>
+            <p>Bac +</p>
+          </div>
+
+          <div class="info-card">
+            <div class="info-icon money-icon">
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+              >
+                <path
+                  d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
+                />
+              </svg>
+            </div>
+            <h3>Frais national</h3>
+            <p>Selon formation</p>
+          </div>
+
+          <div class="info-card">
+            <div class="info-icon globe-icon">
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+              >
+                <circle cx="12" cy="12" r="10" />
+                <path
+                  d="M2 12h20M12 2a15.3 15.3 0 014 10 15.3 15.3 0 01-4 10 15.3 15.3 0 01-4-10 15.3 15.3 0 014-10z"
+                />
+              </svg>
+            </div>
+            <h3>Frais international</h3>
+            <p>Selon formation</p>
+          </div>
+
+          <div class="info-card">
+            <div class="info-icon contact-icon">
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+              >
+                <rect x="3" y="5" width="18" height="14" rx="2" />
+                <path d="M3 7l9 6 9-6" />
+              </svg>
+            </div>
+            <h3>Contact</h3>
+            <p>contact@iit.ens.tn</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<div class="loading-container" *ngIf="loading">
+  <div class="spinner"></div>
+  <p>Chargement...</p>
+</div>
+
+<div class="error-container" *ngIf="!loading && !specialite">
+  <p>Spécialité non trouvée</p>
+  <a (click)="goBack()" class="btn-primary">Retour à l'accueil</a>
+</div>
+
+<footer class="footer" *ngIf="!loading && specialite">
+  <div class="footer-container">
+    <div class="footer-col">
+      <h3>Navigation</h3>
+      <p><a (click)="goBack()">Accueil</a></p>
+      <p><a routerLink="/login">Connexion</a></p>
+    </div>
+    <div class="footer-col">
+      <h3>Contact</h3>
+      <p>Email : contact@iit.ens.tn</p>
+      <p>Téléphone : +216 71 000 000</p>
+    </div>
+    <div class="footer-col">
+      <h3>Adresse</h3>
+      <p>Institut International de Technologie</p>
+      <p>Sfax, Tunisie</p>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <p>&copy; 2025 IIT. Tous droits réservés.</p>
+  </div>
+</footer>

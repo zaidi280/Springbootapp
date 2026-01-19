@@ -1,0 +1,227 @@
+<nav class="navbar">
+  <a class="brand" routerLink="/home">
+    <div class="brand-logo">FL</div>
+    <span class="brand-text">Faculté Learning</span>
+  </a>
+  <div class="nav-links">
+    <a routerLink="/dashboard-etudiant">Accueil</a>
+    <a routerLink="/mes-cours">Mes Cours</a>
+    <a routerLink="/bulletin">Mon Bulletin</a>
+    <a routerLink="/calender">Calendrier</a>
+    <button (click)="logout()" class="logout-btn">Déconnexion</button>
+  </div>
+</nav>
+
+<!-- Loading State -->
+<div *ngIf="loading" class="loading-container">
+  <mat-spinner diameter="50"></mat-spinner>
+  <p>Chargement du cours...</p>
+</div>
+
+<!-- Error State -->
+<div *ngIf="!loading && error" class="error-container">
+  <mat-icon>error</mat-icon>
+  <p>{{ error }}</p>
+  <button mat-raised-button color="primary" (click)="retour()">Retour</button>
+</div>
+
+<!-- Course Detail -->
+<div *ngIf="!loading && cours && !error" class="detail-container">
+  <div class="container">
+    <!-- Back Button -->
+    <button mat-button class="back-btn" (click)="retour()">
+      <mat-icon>arrow_back</mat-icon>
+      Retour aux cours
+    </button>
+
+    <!-- Course Header -->
+    <div class="course-header">
+      <div class="header-content">
+        <div class="code-badge" *ngIf="cours.code">{{ cours.code }}</div>
+        <h1>{{ cours.titre || cours.nom || "Sans titre" }}</h1>
+        <p class="specialite" *ngIf="cours.specialite">
+          <mat-icon>school</mat-icon>
+          {{ cours.specialite.nom }}
+        </p>
+      </div>
+    </div>
+
+    <!-- Tabs Navigation -->
+    <mat-tab-group
+      [selectedIndex]="selectedTab"
+      (selectedIndexChange)="changeTab($event)"
+      class="tabs-container"
+    >
+      <!-- Tab 1: Cours Content -->
+      <mat-tab label="Cours">
+        <div class="tab-content">
+          <!-- Course Description -->
+          <mat-card class="info-card">
+            <mat-card-header>
+              <mat-icon mat-card-avatar>description</mat-icon>
+              <mat-card-title>Description du cours</mat-card-title>
+            </mat-card-header>
+            <mat-card-content>
+              <p>{{ cours.description || "Aucune description disponible" }}</p>
+
+              <div class="course-details">
+                <div class="detail-chip" *ngIf="cours.dureeHeures">
+                  <mat-icon>schedule</mat-icon>
+                  <span>{{ cours.dureeHeures }} heures</span>
+                </div>
+                <div class="detail-chip" *ngIf="cours.formateur">
+                  <mat-icon>person</mat-icon>
+                  <span
+                    >{{ cours.formateur.nom }}
+                    {{ cours.formateur.prenom }}</span
+                  >
+                </div>
+                <div class="detail-chip" *ngIf="cours.groupes?.length">
+                  <mat-icon>group</mat-icon>
+                  <span>{{ cours.groupes?.length }} groupe(s)</span>
+                </div>
+              </div>
+            </mat-card-content>
+          </mat-card>
+
+          <!-- Course Content Files -->
+          <div
+            class="files-section"
+            *ngIf="cours.contenu && cours.contenu.length > 0"
+          >
+            <h3 class="section-title">
+              <mat-icon>folder</mat-icon>
+              Documents du cours
+            </h3>
+            <div class="files-grid">
+              <mat-card
+                *ngFor="let file of cours.contenu; let i = index"
+                class="file-card"
+              >
+                <div class="file-icon">
+                  <mat-icon>picture_as_pdf</mat-icon>
+                </div>
+                <div class="file-info">
+                  <h4>{{ file }}</h4>
+                  <p class="file-type">PDF Document</p>
+                </div>
+                <div class="file-actions">
+                  <button
+                    mat-icon-button
+                    (click)="downloadFile(file)"
+                    matTooltip="Télécharger"
+                  >
+                    <mat-icon>download</mat-icon>
+                  </button>
+                </div>
+              </mat-card>
+            </div>
+          </div>
+
+          <!-- Empty State -->
+          <div
+            *ngIf="!cours.contenu || cours.contenu.length === 0"
+            class="empty-files"
+          >
+            <mat-icon>folder_open</mat-icon>
+            <p>Aucun document disponible pour ce cours</p>
+          </div>
+        </div>
+      </mat-tab>
+
+      <!-- Tab 2: Ma Note -->
+      <mat-tab label="Ma Note">
+        <div class="tab-content">
+          <mat-card class="notes-card">
+            <mat-card-header>
+              <mat-icon mat-card-avatar>grade</mat-icon>
+              <mat-card-title>Votre note dans ce cours</mat-card-title>
+            </mat-card-header>
+            <mat-card-content>
+              <!-- Loading State -->
+              <div *ngIf="loadingNote" class="loading-note">
+                <mat-spinner diameter="40"></mat-spinner>
+                <p>Chargement de votre note...</p>
+              </div>
+
+              <!-- Error State -->
+              <div
+                *ngIf="
+                  !loadingNote &&
+                  noteError &&
+                  noteError !== 'Aucune note enregistrée pour le moment'
+                "
+                class="error-note"
+              >
+                <mat-icon>error</mat-icon>
+                <p>{{ noteError }}</p>
+              </div>
+
+              <!-- Note Display -->
+              <div *ngIf="!loadingNote && studentNote" class="note-display">
+                <div class="note-container">
+                  <div class="student-info">
+                    <span class="initials">{{
+                      getInitials(currentUser?.prenom, currentUser?.nom)
+                    }}</span>
+                    <div>
+                      <p class="student-name">
+                        {{ currentUser?.prenom }} {{ currentUser?.nom }}
+                      </p>
+                      <p class="course-name">{{ cours.titre || cours.nom }}</p>
+                    </div>
+                  </div>
+                  <div class="note-value">
+                    <span
+                      class="note-badge"
+                      [class.note-success]="(studentNote.valeur ?? 0) >= 10"
+                      [class.note-danger]="(studentNote.valeur ?? 0) < 10"
+                    >
+                      {{ studentNote.valeur }}/20
+                    </span>
+                  </div>
+                </div>
+                <div class="note-comment" *ngIf="studentNote.commentaire">
+                  <h4>Commentaire:</h4>
+                  <p>{{ studentNote.commentaire }}</p>
+                </div>
+              </div>
+
+              <!-- No Note State -->
+              <div *ngIf="!loadingNote && !studentNote" class="empty-note">
+                <mat-icon>assignment</mat-icon>
+                <p>Vous n'avez pas encore de note pour ce cours</p>
+              </div>
+            </mat-card-content>
+          </mat-card>
+        </div>
+      </mat-tab>
+    </mat-tab-group>
+  </div>
+</div>
+
+<!-- Footer -->
+<footer class="footer">
+  <div class="footer-container">
+    <div class="footer-col">
+      <h3>Navigation</h3>
+      <p><a routerLink="/dashboard-etudiant">Accueil</a></p>
+      <p><a routerLink="/mes-cours">Mes Cours</a></p>
+      <p><a routerLink="/bulletin">Mon Bulletin</a></p>
+      <p><a routerLink="/calender">Calendrier</a></p>
+    </div>
+    <div class="footer-col">
+      <h3>Contact</h3>
+      <p>Email : contact@iit.ens.tn</p>
+      <p>Téléphone : +216 71 000 000</p>
+    </div>
+    <div class="footer-col">
+      <h3>Adresse</h3>
+      <p>Institut International de Technologie</p>
+      <p>Sfax, Tunisie</p>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <p>&copy; 2025 IIT. Tous droits réservés.</p>
+  </div>
+</footer>

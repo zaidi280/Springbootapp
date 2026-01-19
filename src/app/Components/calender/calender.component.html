@@ -1,0 +1,70 @@
+<!-- Navigation (only for ETUDIANT) -->
+<nav class="navbar" *ngIf="currentUser">
+  <div class="container">
+    <a class="brand" routerLink="/home">
+      <div class="brand-logo">FL</div>
+      <span class="brand-text">Faculté Learning</span>
+    </a>
+    <ul class="nav-links">
+      <li><a routerLink="/dashboard-etudiant">Accueil</a></li>
+      <li><a routerLink="/mes-cours">Mes Cours</a></li>
+      <li><a routerLink="/bulletin">Mon Bulletin</a></li>
+      <li>
+        <a routerLink="/calender" routerLinkActive="active">Calendrier</a>
+      </li>
+      <li>
+        <button (click)="logout()" class="logout-btn">Déconnexion</button>
+      </li>
+    </ul>
+  </div>
+</nav>
+
+<div class="calender-container">
+  <div class="calender-content">
+    <h2 class="calender-title">Calendrier des séances</h2>
+    <p *ngIf="currentUser" class="subtitle">
+      Séances de votre groupe: {{ currentUser.groupe?.nom || "Non assigné" }}
+    </p>
+    <div *ngIf="loading" class="loading">
+      <mat-spinner diameter="40"></mat-spinner>
+      <p>Chargement des séances...</p>
+    </div>
+    <div *ngIf="error && !loading" class="error">
+      <p>{{ error }}</p>
+    </div>
+    <full-calendar
+      *ngIf="!loading && !error"
+      [options]="calendarOptions"
+    ></full-calendar>
+  </div>
+</div>
+
+<!-- Footer (only for ETUDIANT) -->
+<footer class="footer" *ngIf="currentUser">
+  <div class="container">
+    <div class="footer-content">
+      <div class="footer-section">
+        <h3>Navigation</h3>
+        <ul>
+          <li><a routerLink="/dashboard-etudiant">Accueil</a></li>
+          <li><a routerLink="/mes-cours">Mes Cours</a></li>
+          <li><a routerLink="/bulletin">Mon Bulletin</a></li>
+          <li><a routerLink="/calender">Calendrier</a></li>
+        </ul>
+      </div>
+      <div class="footer-section">
+        <h3>Contact</h3>
+        <p>Email: contact@iit.tn</p>
+        <p>Tél: +216 XX XXX XXX</p>
+      </div>
+      <div class="footer-section">
+        <h3>Adresse</h3>
+        <p>Institut International de Technologie</p>
+        <p>Tunis, Tunisie</p>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>&copy; 2024 IIT. Tous droits réservés.</p>
+    </div>
+  </div>
+</footer>
